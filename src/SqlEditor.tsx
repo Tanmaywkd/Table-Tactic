@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useMemo } from "react";
+import { useEffect, useRef, useState, useMemo } from "react";
 import Editor, { useMonaco } from "@monaco-editor/react";
 import {
   ThemeProvider,
@@ -27,7 +27,7 @@ import Paper from "@mui/material/Paper";
 import Drawer from "@mui/material/Drawer";
 import Divider from "@mui/material/Divider";
 import List from "@mui/material/List";
-import ListItem from "@mui/material/ListItem";
+import ListItemButton from "@mui/material/ListItemButton";
 import ListItemText from "@mui/material/ListItemText";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
@@ -37,6 +37,8 @@ import CloseIcon from "@mui/icons-material/Close";
 import TableChartIcon from "@mui/icons-material/TableChart";
 import Brightness4Icon from "@mui/icons-material/Brightness4";
 import Brightness7Icon from "@mui/icons-material/Brightness7";
+
+const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 export default function SqlEditor() {
   const monaco = useMonaco();
@@ -127,7 +129,7 @@ export default function SqlEditor() {
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
-    fetch("http://localhost:5000/api/databases")
+    fetch(`${API_BASE}/api/databases`)
       .then((res) => res.json())
       .then(setDatabases)
       .catch(console.error);
@@ -144,10 +146,10 @@ export default function SqlEditor() {
       return;
     }
     try {
-      const qRes = await fetch(`http://localhost:5000/api/questions/${dbFile}`);
+      const qRes = await fetch(`${API_BASE}/api/questions/${dbFile}`);
       const qData = await qRes.json();
       setQuestions(qData);
-      const tRes = await fetch(`http://localhost:5000/api/db-tables/${dbFile}`);
+      const tRes = await fetch(`${API_BASE}/api/db-tables/${dbFile}`);
       const tData = await tRes.json();
       setDbTables(tData);
       if (qData.length > 0) {
@@ -178,7 +180,7 @@ export default function SqlEditor() {
     `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
 
   const saveTimeToBackend = async (dbName: string, questionId: number, time: number) => {
-    await fetch(`http://localhost:5000/api/save-time`, {
+    await fetch(`${API_BASE}/api/save-time`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ dbName, questionId, timeTaken: time }),
@@ -188,7 +190,7 @@ export default function SqlEditor() {
   const runCode = async () => {
     if (!selectedDb || !code.trim() || questions.length === 0) return;
     try {
-      const res = await fetch(`http://localhost:5000/api/check`, {
+      const res = await fetch(`${API_BASE}/api/check`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -288,7 +290,7 @@ export default function SqlEditor() {
         <AppBar position="static" color="primary">
           <Toolbar>
             <Typography variant="h6" sx={{ flexGrow: 1 }}>
-              SQL Practice
+              Table Tactics
             </Typography>
             <IconButton color="inherit" onClick={toggleTheme}>
               {themeMode === "light" ? <Brightness4Icon /> : <Brightness7Icon />}
@@ -416,12 +418,12 @@ export default function SqlEditor() {
             <Divider />
             <List>
               {questions.map((q, index) => (
-                <ListItem button key={q.id} selected={index === currentIndex} onClick={() => selectQuestion(index)}>
+                <ListItemButton key={q.id} selected={index === currentIndex} onClick={() => selectQuestion(index)}>
                   <ListItemText
                     primary={q.title}
                     secondary={q.timeTaken !== undefined ? `⏱ ${formatTime(q.timeTaken)}` : null}
                   />
-                </ListItem>
+                </ListItemButton>
               ))}
             </List>
           </Box>
@@ -449,4 +451,3 @@ export default function SqlEditor() {
     </ThemeProvider>
   );
 }
-
