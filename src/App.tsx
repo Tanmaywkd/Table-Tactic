@@ -1,4 +1,5 @@
 import SqlEditor from "./SqlEditor";
+import { Analytics } from '@vercel/analytics/react';
 
 function App() {
   return (
@@ -7,6 +8,7 @@ function App() {
         SQL Practice App
       </h1>
       <SqlEditor />
+      <Analytics />
     </div>
   );
 }
